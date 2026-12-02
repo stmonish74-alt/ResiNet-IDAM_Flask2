@@ -1,16 +1,26 @@
 
 import pandas as pd
 from pathlib import Path
+import os
 
-UPLOAD_FOLDER = Path(__file__).resolve().parent.parent / "datasets"
-UPLOAD_FOLDER.mkdir(exist_ok=True)
+# Vercel allows temporary file storage inside /tmp.
+# Locally, use the project's datasets folder.
+if os.environ.get("VERCEL"):
+    UPLOAD_FOLDER = Path("/tmp/resinet_datasets")
+else:
+    UPLOAD_FOLDER = Path(__file__).resolve().parent.parent / "datasets"
+
+UPLOAD_FOLDER.mkdir(parents=True, exist_ok=True)
 
 
 def process_dataset(file):
-    if not file or not file.filename.lower().endswith(".csv"):
+    if not file or not file.filename:
+        raise ValueError("Please select a CSV file.")
+
+    if not file.filename.lower().endswith(".csv"):
         raise ValueError("Please upload a valid CSV file.")
 
-    # Read uploaded CSV safely
+    # Read uploaded CSV
     df = pd.read_csv(file)
 
     if df.empty:
@@ -30,16 +40,22 @@ def process_dataset(file):
     df.columns = (
         df.columns.astype(str)
         .str.strip()
-        .str.replace(" ", "_")
+        .str.replace(" ", "_", regex=False)
     )
 
-    # Replace infinite values and handle missing values
+    # Replace infinite values
     df = df.replace([float("inf"), float("-inf")], pd.NA)
+
+    # Remove duplicate rows
     df = df.drop_duplicates()
 
+    # Handle missing values
     for column in df.columns:
         if pd.api.types.is_numeric_dtype(df[column]):
-            df[column] = df[column].fillna(df[column].median())
+            median_value = df[column].median()
+            df[column] = df[column].fillna(
+                median_value if pd.notna(median_value) else 0
+            )
         else:
             df[column] = df[column].fillna("Unknown")
 
