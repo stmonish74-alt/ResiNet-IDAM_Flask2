@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f4f1e8">
+  <title>Administrator Sign In | ResiNet-IDAM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+  <main class="login-layout">
+    <section class="login-intro">
+      <div class="login-brand-mark"> <span class="login-shield">✦</span> RESINET<span>-IDAM</span></div>
+      <div class="login-intro-copy">
+        <div class="login-eyebrow"><span></span> ADAPTIVE IT SECURITY PLATFORM</div>
+        <h1>Security starts with<br><em>verified access.</em></h1>
+        <p>Administrator access to intrusion detection, identity governance and Zero-Trust security operations.</p>
+        <div class="login-feature-list">
+          <div><b>01</b><span>AI-powered intrusion detection</span></div>
+          <div><b>02</b><span>Identity & access governance</span></div>
+          <div><b>03</b><span>Continuous security monitoring</span></div>
+        </div>
+      </div>
+      <div class="login-intro-foot">RESINET-IDAM · IT RESEARCH PROTOTYPE</div>
+    </section>
+    <section class="login-form-side">
+      <form class="login-card" method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}" autocomplete="on">
+        <div class="login-card-icon">♙</div>
+        <div class="login-card-eyebrow">ADMINISTRATOR WORKSPACE</div>
+        <h2>Welcome back</h2>
+        <p class="login-card-subtitle">Sign in to continue to your security console.</p>
+        {% if error %}<div class="login-error" role="alert">{{ error }}</div>{% endif %}
+        <label for="username">Administrator username</label>
+        <input id="username" name="username" type="text" placeholder="Enter username" autocomplete="username" required autofocus maxlength="80">
+        <label for="password">Password</label>
+        <div class="password-field"><input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required><button type="button" id="toggle-password" aria-label="Show password">Show</button></div>
+        <button class="login-submit" type="submit">Sign in securely <span>→</span></button>
+        <div class="login-security-note"><span>●</span> Protected administrator session · 8-hour expiry</div>
+        <div class="login-card-foot">Authorized administrators only</div>
+      </form>
+      <div class="login-copyright">© ResiNet-IDAM · Academic demonstration environment</div>
+    </section>
+  </main>
+  <script>
+    const toggle = document.getElementById('toggle-password');
+    const password = document.getElementById('password');
+    toggle.addEventListener('click', () => {
+      const reveal = password.type === 'password';
+      password.type = reveal ? 'text' : 'password';
+      toggle.textContent = reveal ? 'Hide' : 'Show';
+      toggle.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+    });
+  </script>
+</body>
+</html>
